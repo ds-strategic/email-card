@@ -3,7 +3,7 @@
    Outlook = Outlook-safe <p> build). No look choice; plain text is just paste-as-text.
    Fonts match each app's default so the email reads as typed there: Gmail = Arial 14px,
    Outlook = Aptos 11pt (Calibri, then Arial, where Aptos isn't installed).
-   {{text}} = an ask of the reader: its own line, "→" in front, bold burnt orange; "→" line in plain text. */
+   {{text}} = an ask of the reader: its own line, "→" in front, bold bright blue; "→" line in plain text. */
 (function(){
 const $=i=>document.getElementById(i),root=$('ec'),M=JSON.parse($('em').textContent);
 const css='.ec-l{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#3A5F9E;margin:10px 0 4px}.ec-l:first-child{margin-top:0}'+
@@ -18,7 +18,7 @@ const css='.ec-l{font-size:11px;font-weight:700;letter-spacing:.14em;text-transf
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 const X=v=>String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const ask=(s,br,w)=>s.replace(/\s*\{\{(.+?)\}\}\s*/g,(m,a,o,z)=>{const n=z.slice(o+m.length);return (o?br:'')+w('→ '+a)+(n&&n.slice(0,2)!=='{{'?br:'')});
-const I=v=>ask(X(v).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2" style="color:#185FA5;font-weight:bold;text-decoration:underline">$1</a>'),'<br>',a=>'<b style="color:#B4531A">'+a+'</b>');
+const I=v=>ask(X(v).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2" style="color:#185FA5;font-weight:bold;text-decoration:underline">$1</a>'),'<br>',a=>'<b style="color:#0F9ED5">'+a+'</b>');
 const T=v=>ask(String(v),'\n',a=>a).replace(/\*\*(.+?)\*\*/g,'$1').replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'$1 ($2)');
 const LK=r=>(r.links||[]).map(l=>'['+l[0]+']('+l[1]+')').join(' · '),G='#0F6E56',C=r=>r.pick?'#1D9E75':'#888780',SG=String(M.sign||'Best,\nDrew').split('\n'),Bk=M.b||[];
 const tight=(a,b)=>a&&(a.h||(a.p&&b&&(b.ul||b.ol)));
