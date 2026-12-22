@@ -9,3 +9,5 @@ No data lives here; each email is passed in by the card itself.
 v2: always Polished. The preview and both Copy buttons use the Polished builds (Gmail = table build with spacer rows; Outlook = Outlook-safe `<p>` build, no tables). No look choice; for plain text, paste as text (Ctrl+Shift+V / Cmd+Shift+V).
 
 Fonts (v2.2): each build matches its app's default so the email reads as typed there. Gmail = Arial 14px; Outlook = Aptos 11pt, falling back to Calibri, then Arial. A font is always set explicitly, because older Outlook desktop falls back to Times New Roman when none is named.
+
+Asks (v2.3): wrap a question or action item for the reader in `{{ }}` and it shows bold bright blue (#0F9ED5) in both builds. Text color only, no fill, because Gmail mobile strips fills.
