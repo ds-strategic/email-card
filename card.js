@@ -3,7 +3,8 @@
    Outlook = Outlook-safe <p> build). No look choice; plain text is just paste-as-text.
    Fonts match each app's default so the email reads as typed there: Gmail = Arial 14px,
    Outlook = Aptos 11pt (Calibri, then Arial, where Aptos isn't installed).
-   {{text}} = an ask of the reader: its own line, indented under its context, "→" in front, dark blue, not bold; "→" line in plain text. */
+   {{text}} = an ask of the reader: its own line, indented under its context, "→" in front, dark blue, not bold; "→" line in plain text.
+   Header strip: who + subject on every card; "n":[2,3] adds "Email 2 of 3" there and in every tap sent back to chat. */
 (function(){
 const $=i=>document.getElementById(i),root=$('ec'),M=JSON.parse($('em').textContent);
 const css='.ec-l{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#3A5F9E;margin:10px 0 4px}.ec-l:first-child{margin-top:0}'+
@@ -14,7 +15,9 @@ const css='.ec-l{font-size:11px;font-weight:700;letter-spacing:.14em;text-transf
 '.ec-s{font-size:12px;font-weight:700;color:#1D9E75;margin-top:6px;min-height:16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}'+
 '.ec-t{font-size:12px;font-weight:500;padding:2px 8px;background:#2F6DB5!important;color:#FFF!important;border:1.5px solid #14233C!important;cursor:pointer;display:none}'+
 '.ec-p{display:none;margin-top:6px;border:1.5px solid #9AA8BD;padding:8px 10px;max-height:280px;overflow:auto;background:#FFF;color:#222}.ec-p.open{display:block}'+
-'.ec-sub{font-size:12px;opacity:.8;margin-bottom:6px}';
+'.ec-sub{font-size:12px;opacity:.8;margin-bottom:6px}'+
+'.ec-h{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center;font-size:13px;line-height:1.4;padding:5px 10px;margin-bottom:8px;border-left:5px solid #2F6DB5;background:rgba(47,109,181,.14)}'+
+'.ec-n{font-size:12px;font-weight:700;padding:1px 7px;background:#14233C;color:#FFF;border:1px solid #9AA8BD;white-space:nowrap}.ec-w{font-weight:700}.ec-j{min-width:0;overflow-wrap:anywhere}';
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 const X=v=>String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const ask=(s,br,w,pad)=>s.replace(/\s*\{\{(.+?)\}\}\s*/g,(m,a,o,z)=>{const n=z.slice(o+m.length);return (o?br:'')+(z.search(/\S/)<z.indexOf('{{')?pad:'')+w('→ '+a)+(n&&n.slice(0,2)!=='{{'?br:'')});
@@ -29,7 +32,9 @@ const gmail=()=>{const R=(h,sp)=>'<tr><td style="padding:0">'+h+'</td></tr>'+SP(
 const outlook=()=>{const F='font-family:Aptos,Calibri,Arial,Helvetica,sans-serif;font-size:11pt;line-height:1.5;',P=(h,e)=>'<p style="margin:0;'+F+(e||'')+'">'+h+'</p>',BL=P('&nbsp;'),S4='<p style="margin:0;font-size:4pt;line-height:4pt;mso-line-height-rule:exactly">&nbsp;</p>';return Bk.map((x,i)=>{const gap=tight(x,Bk[i+1])?'':BL;if(x.p)return P(I(x.p))+gap;if(x.h)return P(X(x.h),'font-size:8pt;font-weight:bold;letter-spacing:.14em;text-transform:uppercase;color:#1F3A68')+S4;if(x.ul||x.ol){const g=x.ul?'ul':'ol';return '<'+g+(x.ol&&x.start?' start="'+(+x.start)+'"':'')+' style="margin:4pt 0 0 0;">'+(x.ul||x.ol).map(v=>'<li style="margin:0 0 4pt 0;'+F+'">'+I(v)+'</li>').join('')+'</'+g+'>'+BL}if(x.total)return P('<b>'+X(x.total[0])+'</b> <b style="color:'+G+'">'+X(x.total[1])+'</b>')+gap;return P('<b>'+X(x.name)+'</b>'+(x.num?' <b style="color:'+G+'">'+X(x.num)+'</b>':'')+(x.warn?'<br><span style="color:#B4531A">'+X(x.warn)+'</span>':'')+(x.detail?'<br><span style="color:#5F5E5A;font-size:10pt">'+I(x.detail)+'</span>':'')+(x.links?'<br>'+I(LK(x)):''),'border-left:4px solid '+C(x)+';padding-left:10px')+gap}).join('')+P(SG.map(X).join('<br>'))};
 const g=M.to!=='outlook',star=k=>(k==='gmail')===g?'★ ':'';
 const btn=(id,label,c)=>'<span class="ec-b" id="'+id+'" role="button" tabindex="0" aria-pressed="false" style="--c:'+c+'">'+label+'</span>';
-root.innerHTML='<div class="ec-l">Copy to paste – nothing sent</div><div class="ec-r">'+btn('ec-cs','Copy subject','#1D9E75')+btn('ec-cg',star('gmail')+'Copy for Gmail','#1D9E75')+btn('ec-co',star('outlook')+'Copy for Outlook','#1D9E75')+'</div>'+
+const N=Array.isArray(M.n)&&M.n[1]>1?'Email '+(+M.n[0])+' of '+(+M.n[1]):'',ref=N?N+' – '+(M.who?M.who+' – ':'')+M.subj:'';
+root.innerHTML='<div class="ec-h">'+(N?'<span class="ec-n">'+N+'</span>':'')+(M.who?'<span class="ec-w">'+X(M.who)+'</span>':'')+'<span class="ec-j">'+X(M.subj)+'</span></div>'+
+'<div class="ec-l">Copy to paste – nothing sent</div><div class="ec-r">'+btn('ec-cs','Copy subject','#1D9E75')+btn('ec-cg',star('gmail')+'Copy for Gmail','#1D9E75')+btn('ec-co',star('outlook')+'Copy for Outlook','#1D9E75')+'</div>'+
 '<div class="ec-s"><span id="ec-st"></span><span class="ec-t" id="ec-pt" role="button" tabindex="0">Show preview ▾</span></div><div class="ec-p" id="ec-px"><div class="ec-sub">Subject: <span id="ec-pvt"></span></div><div id="ec-pvb"></div></div>'+
 '<div class="ec-l">Or I put it in the app</div><div class="ec-r">'+btn('ec-dg','Gmail draft','#888780')+btn('ec-do','Outlook draft','#888780')+(M.send?btn('ec-sn','Send now – '+X(M.send),'#888780'):'')+'</div>'+
 '<div class="ec-r" style="margin-top:10px"><input id="ec-in" type="text" placeholder="Changes, or a note with your pick" style="flex:1;min-width:140px"><span class="ec-b" id="ec-rv" role="button" tabindex="0" style="--c:#2F6DB5">Revise</span><span class="ec-b ec-x" id="ec-al" role="button" tabindex="0">All set</span></div>';
@@ -46,9 +51,9 @@ kb($('ec-cg'),()=>body('ec-cg',gmail(),'Gmail'));kb($('ec-co'),()=>body('ec-co',
 kb($('ec-cs'),()=>{mark('ec-cs');put($('ec-pvt'),{'text/plain':B(M.subj,'text/plain')},'✓ Subject copied')});
 kb(pt,()=>op(!px.classList.contains('open')));
 show(g?gmail():outlook());
-const say=m=>{const n=inp.value.trim();sendPrompt('Email: '+m+(n?' · Note: '+n:''))};
+const say=m=>{const n=inp.value.trim();sendPrompt((ref?ref:'Email')+': '+m+(n?' · Note: '+n:''))};
 kb($('ec-dg'),()=>say('Gmail draft'));kb($('ec-do'),()=>say('Outlook draft'));kb($('ec-sn'),()=>say('Approve & send ('+M.send+')'));
 kb($('ec-rv'),()=>{if(inp.value.trim())say('Revise');else{inp.focus();st2.textContent='Type the change first.'}});
 inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&inp.value.trim()){e.preventDefault();say('Revise')}});
-kb($('ec-al'),()=>sendPrompt('All set – close out'));
+kb($('ec-al'),()=>sendPrompt('All set – close out'+(ref?' · '+ref:'')));
 })();

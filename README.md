@@ -11,3 +11,5 @@ v2: always Polished. The preview and both Copy buttons use the Polished builds (
 Fonts (v2.2): each build matches its app's default so the email reads as typed there. Gmail = Arial 14px; Outlook = Aptos 11pt, falling back to Calibri, then Arial. A font is always set explicitly, because older Outlook desktop falls back to Times New Roman when none is named.
 
 Asks (v2.7): wrap a question or action item for the reader in `{{ }}`. It moves to its own line, indented under its context (non-breaking spaces, because Outlook drops margins on paste), with a → in front, dark blue (#0B3D91), not bold. The arrow and line break still flag it if color is lost. Text color only, no fill, because Gmail mobile strips fills.
+
+Header (v2.8): every card opens with a strip showing who the email is to (`"who"`) and its subject. When a reply has more than one email, add `"n":[2,3]` to show "Email 2 of 3"; taps then reach chat as "Email 2 of 3 – who – subject: Gmail draft", so the right draft is used.
