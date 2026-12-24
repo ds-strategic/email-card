@@ -3,7 +3,8 @@
    Outlook = Outlook-safe <p> build). No look choice; plain text is just paste-as-text.
    Fonts match each app's default so the email reads as typed there: Gmail = Arial 14px,
    Outlook = Aptos 11pt (Calibri, then Arial, where Aptos isn't installed).
-   {{text}} = an ask of the reader: its own line, indented under its context, "→" in front, dark blue, not bold; "→" line in plain text.
+   {{text}} = a question for (or ask of) the reader, marked with a dark blue star, words in normal color:
+   in a paragraph it becomes its own paragraph with the star in front; in a list item or row it stays inline with the star at the end.
    Header strip: who + subject on every card; "n":[2,3] adds "Email 2 of 3" there and in every tap sent back to chat. */
 (function(){
 const $=i=>document.getElementById(i),root=$('ec'),M=JSON.parse($('em').textContent);
@@ -20,12 +21,13 @@ const css='.ec-l{font-size:11px;font-weight:700;letter-spacing:.14em;text-transf
 '.ec-n{font-size:12px;font-weight:700;padding:1px 7px;background:#14233C;color:#FFF;border:1px solid #9AA8BD;white-space:nowrap}.ec-w{font-weight:700}.ec-j{min-width:0;overflow-wrap:anywhere}';
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 const X=v=>String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-const ask=(s,br,w,pad)=>s.replace(/\s*\{\{(.+?)\}\}\s*/g,(m,a,o,z)=>{const n=z.slice(o+m.length);return (o?br:'')+(z.search(/\S/)<z.indexOf('{{')?pad:'')+w('→ '+a)+(n&&n.slice(0,2)!=='{{'?br:'')});
-const I=v=>ask(X(v).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2" style="color:#185FA5;font-weight:bold;text-decoration:underline">$1</a>'),'<br>',a=>'<span style="color:#0B3D91">'+a+'</span>','&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;');
-const T=v=>ask(String(v),'\n',a=>a,'     ').replace(/\*\*(.+?)\*\*/g,'$1').replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'$1 ($2)');
-const LK=r=>(r.links||[]).map(l=>'['+l[0]+']('+l[1]+')').join(' · '),G='#0F6E56',C=r=>r.pick?'#1D9E75':'#888780',SG=String(M.sign||'Best,\nDrew').split('\n'),Bk=M.b||[];
+const SM='\u0001',tail=v=>String(v).replace(/\{\{\s*(.+?)\s*\}\}/g,'$1 '+SM);
+const split=p=>String(p).split(/(\{\{.+?\}\})/).map(t=>t.trim()).filter(Boolean).map(t=>({p:t.replace(/^\{\{\s*(.+?)\s*\}\}$/,SM+' $1')}));
+const I=v=>X(tail(v)).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2" style="color:#185FA5;font-weight:bold;text-decoration:underline">$1</a>').split(SM).join('<span style="color:#0B3D91">★</span>');
+const T=v=>tail(v).split(SM).join('★').replace(/\*\*(.+?)\*\*/g,'$1').replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'$1 ($2)');
+const LK=r=>(r.links||[]).map(l=>'['+l[0]+']('+l[1]+')').join(' · '),G='#0F6E56',C=r=>r.pick?'#1D9E75':'#888780',SG=String(M.sign||'Best,\nDrew').split('\n'),Bk=(M.b||[]).flatMap(x=>x.p?split(x.p):[x]);
 const tight=(a,b)=>a&&(a.h||(a.p&&b&&(b.ul||b.ol)));
-const plain=()=>Bk.map((x,i)=>(x.p?T(x.p):x.h?x.h+':':x.ul?x.ul.map(v=>'- '+T(v)).join('\n'):x.ol?x.ol.map((v,j)=>(x.start||1)+j+'. '+T(v)).join('\n'):x.total?x.total.join(': '):[x.name+(x.num?' – '+x.num:''),x.warn,x.detail,T(LK(x))].filter(Boolean).join('\n'))+(tight(x,Bk[i+1])?'\n':'\n\n')).join('')+SG.join('\n');
+const plain=()=>Bk.map((x,i)=>(x.p?T(x.p):x.h?x.h+':':x.ul?x.ul.map(v=>'- '+T(v)).join('\n'):x.ol?x.ol.map((v,j)=>(x.start||1)+j+'. '+T(v)).join('\n'):x.total?x.total.join(': '):[x.name+(x.num?' – '+x.num:''),x.warn,x.detail&&T(x.detail),T(LK(x))].filter(Boolean).join('\n'))+(tight(x,Bk[i+1])?'\n':'\n\n')).join('')+SG.join('\n');
 const two=(a,b,top)=>'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"'+(top?' style="border-top:1px solid #DDDDDD"':'')+'><tr><td style="font-weight:bold;padding-top:'+(top?6:0)+'px">'+a+'</td><td align="right" style="white-space:nowrap;font-weight:bold;color:'+G+';padding-top:'+(top?6:0)+'px">'+b+'</td></tr></table>';
 const SP=sp=>'<tr><td height="'+sp+'" style="height:'+sp+'px;line-height:'+sp+'px;font-size:'+sp+'px">&nbsp;</td></tr>';
 const gmail=()=>{const R=(h,sp)=>'<tr><td style="padding:0">'+h+'</td></tr>'+SP(sp);return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.55;color:#222222">'+Bk.map((x,i)=>{const sp=tight(x,Bk[i+1])?4:12;if(x.p)return R(I(x.p),sp);if(x.h)return R('<span style="font-size:11px;font-weight:bold;letter-spacing:.14em;text-transform:uppercase;color:#1F3A68">'+X(x.h)+'</span>',4);if(x.ul||x.ol){const g=x.ul?'ul':'ol';return R('<'+g+(x.ol&&x.start?' start="'+(+x.start)+'"':'')+' style="margin:0;padding-left:22px">'+(x.ul||x.ol).map(v=>'<li>'+I(v)+'</li>').join('')+'</'+g+'>',sp)}if(x.total)return R(two(X(x.total[0]),X(x.total[1]),1),sp);return '<tr><td style="padding:2px 0 2px 12px;border-left:4px solid '+C(x)+'">'+two(X(x.name),X(x.num||''))+(x.warn?'<div style="color:#B4531A;font-size:13px">'+X(x.warn)+'</div>':'')+(x.detail?'<div style="color:#5F5E5A;font-size:13px">'+I(x.detail)+'</div>':'')+(x.links?'<div style="font-size:13px">'+I(LK(x))+'</div>':'')+'</td></tr>'+SP(sp)}).join('')+R(SG.map(X).join('<br>'),0)+'</table>'};
